@@ -442,7 +442,7 @@ ui <- navbarPage(
         tags$li(tags$b("Příbuznost z rodokmenu:"), " matice A tabulkovou metodou, inbreeding, analýza drah a sestavení A⁻¹ Hendersonovými pravidly."),
         tags$li(tags$b("Odhad plemenné hodnoty (BLUP):"), " kalkulátor Hendersonových rovnic s vlastním rodokmenem a záznamy, stahování k průměru, ",
                 "ověření na simulovaných datech a vztah mezi BLUE, BLUP a přímými vzorci."),
-        tags$li(tags$b("Genomická příbuznost (GBLUP):"), " matice G ze SNP, mendelovské štěpení u plných sourozenců, srovnání GBLUP a BLUP u kandidátů bez záznamu, ",
+        tags$li(tags$b("Genomická příbuznost a odhad genomické PH (GBLUP):"), " matice G ze SNP, mendelovské štěpení u plných sourozenců, srovnání GBLUP a BLUP u kandidátů bez záznamu, ",
                 "přesnost genomické předpovědi, genomická selekce a sdružená matice H (ssGBLUP)."),
         tags$li(tags$b("Přehled:"), " vzorce a typické hodnoty příbuznosti.")
       ),
@@ -644,9 +644,9 @@ ui <- navbarPage(
           ),
           mainPanel(
             width = 8,
-            h4("Pevné efekty: obyčejné normální rovnice a singulární matice"),
+            h4("Pevné efekty: soustava normálních rovnic a singulární matice"),
             uiOutput("es_blue"),
-            h4("Přímé vzorce a Hendersonovy rovnice"),
+            h4("Přímé vzorce a Hendersonovy rovnice pro otcovský/sire model"),
             uiOutput("es_err"),
             tableOutput("es_tab"),
             uiOutput("es_interp"),
@@ -661,7 +661,7 @@ ui <- navbarPage(
   # 3. GENOMICKÁ PŘÍBUZNOST
   # =================================================================
   tabPanel(
-    "3. Genomická příbuznost (GBLUP)",
+    "3. Genomická příbuznost a odhad genomické PH (GBLUP)",
     tabsetPanel(
       id = "gn_tabs",
       tabPanel(
@@ -1385,7 +1385,7 @@ server <- function(input, output, session) {
     k1 <- as.vector(K %*% ab[1:3]); k2 <- as.vector(K %*% (ginv_svd(LS) %*% PS))
     sol_g <- as.vector(ginv_svd(LS) %*% PS)
     tags$div(
-      tags$p(HTML(paste0("<b>Bez průměru</b> (stáda A a B): <b>b̂</b> = (<b>X'X</b>)<sup>−1</sup><b>X'y</b> = ", fmt(b[1], 0), " a ", fmt(b[2], 0),
+      tags$p(HTML(paste0("<b>Rovnice bez celkového průměru</b> (pouze efekt stáda A a B): <b>b̂</b> = (<b>X'X</b>)<sup>−1</sup><b>X'y</b> = ", fmt(b[1], 0), " a ", fmt(b[2], 0),
                          ", tedy průměry stád (shoda s <code>lm(y ~ 0 + stado)</code>)."))),
       tags$p(HTML(paste0("<b>S celkovým průměrem μ</b> se přidá sloupec jedniček: hodnost <b>X'X</b> je ", rk, ", ale matice má 3 řádky, ", sing,
                          ". Součet sloupců stád je roven sloupci průměru, takže parametry (μ, S<sub>A</sub>, S<sub>B</sub>) nejsou jednoznačně odhadnutelné.")))
